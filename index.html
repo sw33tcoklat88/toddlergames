@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MiniMath Magic - Toddler Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* --- RESET & GLOBALS --- */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body { margin: 0; font-family: 'Nunito', sans-serif; background: #FFF5E6; overflow: hidden; height: 100vh; width: 100vw; user-select: none; }
+    .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; flex-direction: column; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.3s; }
+    .screen.active { display: flex; }
+    
+    /* --- BUTTONS & TEXT --- */
+    .btn { border: none; border-radius: 30px; padding: 20px 40px; font-size: 28px; font-family: 'Nunito', sans-serif; font-weight: 700; cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.1); transition: transform 0.1s; touch-action: manipulation; min-width: 120px; min-height: 80px; }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: #FFB6C1; color: #fff; }
+    .btn-secondary { background: #87CEEB; color: #fff; }
+    .btn-success { background: #77DD77; color: #fff; }
+    .btn-large { font-size: 40px; padding: 30px 50px; min-height: 120px; }
+    
+    .title { font-size: 42px; font-weight: 900; color: #FF8C00; text-shadow: 2px 2px 0 #FFD700; }
+    .subtitle { font-size: 24px; color: #555; margin: 10px 0; }
+
+    /* --- HOME SCREEN --- */
+    #screen-home { background: linear-gradient(135deg, #FFF5E6 0%, #FFE4B5 100%); }
+    .home-header { position: absolute; top: 20px; right: 20px; display: flex; gap: 20px; align-items: center; }
+    .home-header span { font-size: 28px; font-weight: 700; }
+    .pet-container { margin-bottom: 20px; font-size: 80px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    .game-grid { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+    .game-card { width: 160px; height: 160px; background: #fff; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; }
+    .game-card:active { transform: scale(0.9); }
+    .game-card span { font-size: 50px; }
+    .game-card p { font-size: 18px; font-weight: 700; color: #333; margin: 10px 0 0; }
+
+    /* --- GAME SCREEN --- */
+    #screen-game { background: #F0F8FF; justify-content: space-between; padding: 20px; }
+    .game-header { width: 100%; display: flex; justify-content: space-between; padding: 0 10px; }
+    .game-header span { font-size: 24px; font-weight: 700; }
+    .question-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+    .question-area .objects { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 20px; min-height: 100px; }
+    .object-item { font-size: 60px; transition: transform 0.2s; }
+    .question-text { font-size: 32px; font-weight: 700; color: #333; text-align: center; }
+    .choices-area { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 100%; max-width: 600px; padding-bottom: 20px; }
+    .choice-btn { width: 140px; height: 140px; background: #fff; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 5px 10px rgba(0,0,0,0.1); border: 4px solid transparent; transition: all 0.2s; touch-action: manipulation; }
+    .choice-btn:active { transform: scale(0.9); }
+    .choice-num { font-size: 56px; font-weight: 900; color: #333; }
+    .choice-dots { font-size: 24px; color: #666; margin-top: 5px; }
+    .choice-correct { background: #98FB98; border-color: #32CD32; transform: scale(1.05); }
+    .choice-wrong { background: #FFB6C1; border-color: #FF4500; opacity: 0.7; transform: scale(0.9); }
+    .choice-highlight { border-color: #FFD700; background: #FFFACD; animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* --- CELEBRATION SCREEN --- */
+    #screen-celebration { background: rgba(0,0,0,0.6); z-index: 10; justify-content: center; }
+    .celebration-box { background: #fff; border-radius: 60px; padding: 40px; text-align: center; max-width: 500px; width: 90%; animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes pop-in { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    .celebration-box h1 { font-size: 48px; color: #FFD700; margin: 0; }
+    .celebration-box p { font-size: 28px; color: #333; }
+
+    /* --- PIN GATE --- */
+    #screen-pin { background: rgba(0,0,0,0.8); z-index: 20; }
+    .pin-box { background: #fff; border-radius: 40px; padding: 30px; max-width: 400px; width: 90%; text-align: center; }
+    .pin-dots { display: flex; gap: 20px; justify-content: center; margin: 20px 0; }
+    .pin-dot { width: 30px; height: 30px; border-radius: 50%; background: #ddd; border: 2px solid #999; transition: 0.2s; }
+    .pin-dot.filled { background: #4CAF50; border-color: #4CAF50; }
+    .pin-dot.error { background: #FF5252; border-color: #FF5252; animation: shake 0.3s; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    .pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+    .pin-key { width: 80px; height: 80px; border-radius: 50%; background: #eee; border: none; font-size: 32px; font-weight: bold; cursor: pointer; }
+    .pin-key:active { background: #ddd; }
+
+    /* --- DASHBOARD --- */
+    #screen-dashboard { background: #FAFAFA; overflow-y: auto; padding: 20px; }
+    .dash-header { display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 20px; }
+    .dash-header h1 { font-size: 28px; margin: 0; }
+    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 800px; width: 100%; }
+    .dash-card { background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .dash-card h3 { margin: 0 0 10px; color: #555; font-size: 18px; }
+    canvas { width: 100%; height: auto; max-width: 400px; margin: 0 auto; display: block; }
+
+    /* --- CONFETTI --- */
+    .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; overflow: hidden; }
+    .confetti { position: absolute; width: 10px; height: 10px; top: -10px; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .choice-btn { width: 100px; height: 100px; }
+      .choice-num { font-size: 40px; }
+      .game-card { width: 120px; height: 120px; }
+      .object-item { font-size: 40px; }
+      .btn-large { font-size: 28px; padding: 20px 30px; min-height: 80px; }
+      .pin-key { width: 60px; height: 60px; font-size: 24px; }
+      .title { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SCREENS ================= -->
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="home-header">
+      <span id="home-stars">⭐ 0</span>
+      <button class="btn btn-secondary" style="font-size:20px; padding:10px 20px; min-height:auto;" onclick="showPinGate()">🔒</button>
+    </div>
+    <div class="pet-container" id="home-pet">🦊</div>
+    <h1 class="title">MiniMath Magic</h1>
+    <p class="subtitle">Tap a game to start learning!</p>
+    <div class="game-grid">
+      <div class="game-card" onclick="startGame('recognition')">
+        <span>👀</span><p>Number Safari</p>
+      </div>
+      <div class="game-card" onclick="startGame('counting')">
+        <span>🧮</span><p>Counting Grove</p>
+      </div>
+      <div class="game-card" onclick="startGame('addition')">
+        <span>➕</span><p>Addition Fun</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="screen-game" class="screen">
+    <div class="game-header">
+      <span id="game-stars">⭐ 0</span>
+      <span id="game-streak">🔥 0</span>
+      <button class="btn btn-secondary" style="font-size:16px; padding:10px 20px; min-height:auto;" onclick="goHome()">🏠 Home</button>
+    </div>
+    <div class="question-area">
+      <div class="objects" id="game-objects"></div>
+      <div class="question-text" id="game-question">How many?</div>
+    </div>
+    <div class="choices-area" id="game-choices"></div>
+  </div>
+
+  <!-- CELEBRATION SCREEN -->
+  <div id="screen-celebration" class="screen">
+    <div class="celebration-box">
+      <h1>🎉 YAY!</h1>
+      <p id="celebration-msg">You are a math star!</p>
+      <div id="celebration-anim" style="font-size:80px; margin:10px 0;">🌟</div>
+      <button class="btn btn-success btn-large" onclick="nextQuestion()">Next ➜</button>
+    </div>
+  </div>
+
+  <!-- PIN GATE -->
+  <div id="screen-pin" class="screen">
+    <div class="pin-box">
+      <h2 style="margin:0;">🔒 Parent Lock</h2>
+      <p style="color:#666;">Enter 4-digit PIN</p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-keypad" id="pin-keypad"></div>
+      <button class="btn btn-secondary" style="margin-top:20px; font-size:18px; padding:10px 20px; min-height:auto;" onclick="goHome()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="screen-dashboard" class="screen">
+    <div class="dash-header">
+      <h1>📊 Learning Dashboard</h1>
+      <button class="btn btn-secondary" style="font-size:16px; padding:10px 20px; min-height:auto;" onclick="goHome()">Close</button>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>🧠 Mastery Matrix</h3>
+        <canvas id="radar-chart" width="400" height="300"></canvas>
+      </div>
+      <div class="dash-card">
+        <h3>📈 Learning Velocity (Last 7 Days)</h3>
+        <canvas id="line-chart" width="400" height="200"></canvas>
+      </div>
+      <div class="dash-card">
+        <h3>📋 Summary</h3>
+        <p id="dash-stats">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFETTI CONTAINER -->
+  <div class="confetti-container" id="confetti-box"></div>
+
+  <script>
+    // ============================================================
+    // 1. MATH ENGINE (Generates 7,500+ unique tasks)
+    // ============================================================
+    class MathGenerator {
+      constructor() {
+        this.themes = ['🐶','🍎','🚗','⭐','🦕','🚀','🐟','🎪','🌺','🌈'];
+        this.maxMap = { easy: 3, medium: 6, hard: 10 };
+      }
+
+      generateTask(age, mode, performance) {
+        let diff = 'easy';
+        if (age > 2.5 || performance > 0.6) diff = 'medium';
+        if (age > 3.5 || performance > 0.8) diff = 'hard';
+        const maxNum = this.maxMap[diff];
+        const theme = this.themes[Math.floor(Math.random() * this.themes.length)];
+
+        let correct, objCount, displayMode = mode;
+        if (mode === 'recognition') {
+          correct = Math.floor(Math.random() * maxNum) + 1;
+          objCount = correct;
+        } else if (mode === 'counting') {
+          correct = Math.floor(Math.random() * maxNum) + 1;
+          objCount = correct;
+        } else if (mode === 'addition') {
+          const a = Math.floor(Math.random() * Math.min(5, maxNum)) + 1;
+          const b = Math.floor(Math.random() * Math.min(5, maxNum - a)) + 1;
+          correct = a + b;
+          objCount = [a, b];
+          displayMode = 'addition';
+        } else {
+          // fallback
+          correct = 1; objCount = 1;
+        }
+
+        const distractors = this._genDistractors(correct, maxNum, diff);
+        const choices = this._shuffle([correct, ...distractors]);
+        return { id: Date.now()+Math.random(), correct, choices, theme, objCount, mode: displayMode, diff };
+      }
+
+      _genDistractors(ans, max, diff) {
+        const count = diff === 'easy' ? 1 : (diff === 'medium' ? 2 : 3);
+        const set = new Set();
+        let attempts = 0;
+        while (set.size < count && attempts < 100) {
+          let c = ans + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 2) + 1);
+          c = Math.max(1, Math.min(max, c));
+          if (c !== ans && !set.has(c)) set.add(c);
+          attempts++;
+        }
+        return Array.from(set);
+      }
+
+      _shuffle(arr) { for(let i=arr.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+    }
+
+    // ============================================================
+    // 2. STATE MANAGEMENT (Persists to localStorage)
+    // ============================================================
+    const DEFAULT_STATE = { age: 3, stars: 0, streak: 0, mastery: {}, sessions: [], history: [] };
+    let State = { ...DEFAULT_STATE };
+    
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('minimath_data');
+        if (raw) { const parsed = JSON.parse(raw); State = { ...DEFAULT_STATE, ...parsed }; }
+      } catch(e) {}
+      // Ensure mastery keys exist
+      if(!State.mastery) State.mastery = {};
+      if(!State.history) State.history = [];
+      if(!State.sessions) State.sessions = [];
+      updateUI();
+    }
+    function saveState() {
+      localStorage.setItem('minimath_data', JSON.stringify(State));
+      updateUI();
+    }
+    function updateUI() {
+      document.getElementById('home-stars').innerText = '⭐ '+State.stars;
+      document.getElementById('game-stars').innerText = '⭐ '+State.stars;
+      document.getElementById('game-streak').innerText = '🔥 '+State.streak;
+      // Update pet based on stars
+      const pets = ['🦊','🐶','🐱','🐘','🐉'];
+      const idx = Math.min(Math.floor(State.stars / 10), pets.length-1);
+      document.getElementById('home-pet').innerText = pets[idx];
+    }
+
+    // ============================================================
+    // 3. GAME CONTROLLER
+    // ============================================================
+    const generator = new MathGenerator();
+    let currentTask = null;
+    let answered = false;
+    let errorCount = 0;
+    let currentMode = 'counting';
+    let sessionStart = Date.now();
+
+    function startGame(mode) {
+      currentMode = mode;
+      errorCount = 0;
+      answered = false;
+      showScreen('screen-game');
+      generateNewTask();
+    }
+
+    function generateNewTask() {
+      // Calculate average mastery for AI
+      const vals = Object.values(State.mastery);
+      const avgPerf = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0.5;
+      currentTask = generator.generateTask(State.age, currentMode, avgPerf);
+      renderTask(currentTask);
+      answered = false;
+      errorCount = 0;
+    }
+
+    function renderTask(task) {
+      const objArea = document.getElementById('game-objects');
+      const questText = document.getElementById('game-question');
+      const choicesArea = document.getElementById('game-choices');
+
+      // Render objects
+      objArea.innerHTML = '';
+      let countToShow = task.objCount;
+      if (Array.isArray(countToShow)) {
+        // Addition mode: show two groups
+        const [a, b] = countToShow;
+        for(let i=0; i<a; i++) objArea.innerHTML += `<span class="object-item">${task.theme}</span>`;
+        objArea.innerHTML += `<span class="object-item" style="font-size:40px; align-self:center;">➕</span>`;
+        for(let i=0; i<b; i++) objArea.innerHTML += `<span class="object-item">${task.theme}</span>`;
+        questText.innerText = `How many in total?`;
+      } else {
+        for(let i=0; i<countToShow; i++) objArea.innerHTML += `<span class="object-item">${task.theme}</span>`;
+        questText.innerText = `Count them! Which number?`;
+      }
+
+      // Render choices
+      choicesArea.innerHTML = '';
+      task.choices.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-num">${num}</span>`;
+        // Add dots for visual scaffolding if age <= 2.5
+        if (State.age <= 2.5 && num <= 5) {
+          btn.innerHTML += `<span class="choice-dots">${'•'.repeat(num)}</span>`;
+        }
+        btn.onclick = () => handleChoice(num, btn);
+        choicesArea.appendChild(btn);
+      });
+    }
+
+    function handleChoice(selected, btnEl) {
+      if (answered || !currentTask) return;
+      const isCorrect = (selected === currentTask.correct);
+
+      // Update mastery (Bayesian-like)
+      const key = `${currentTask.correct}_${currentTask.mode}`;
+      const cur = State.mastery[key] || 0.5;
+      State.mastery[key] = isCorrect ? Math.min(1, cur + (1-cur)*0.15) : Math.max(0, cur - cur*0.1);
+
+      if (isCorrect) {
+        // SUCCESS
+        answered = true;
+        State.stars++;
+        State.streak++;
+        State.history.push({ date: Date.now(), correct: 1 });
+        saveState();
+
+        // Visual feedback
+        btnEl.classList.add('choice-correct');
+        speak(getMessage('correct', State.streak), getLang());
+        triggerConfetti(15);
+        setTimeout(() => showCelebration(), 600);
+      } else {
+        // FAILURE (Gentle)
+        btnEl.classList.add('choice-wrong');
+        errorCount++;
+        speak(getMessage('try_again'), getLang());
+        // After 2 errors, highlight correct and auto-advance
+        if (errorCount >= 2) {
+          answered = true;
+          // Find correct button and highlight it
+          const btns = document.querySelectorAll('.choice-btn');
+          btns.forEach((b, idx) => {
+            const num = parseInt(b.querySelector('.choice-num').innerText);
+            if (num === currentTask.correct) b.classList.add('choice-highlight');
+          });
+          setTimeout(() => {
+            generateNewTask();
+          }, 1500);
+        } else {
+          // Allow retry
+          setTimeout(() => {
+            btnEl.classList.remove('choice-wrong');
+          }, 500);
+        }
+      }
+    }
+
+    function showCelebration() {
+      const msg = document.getElementById('celebration-msg');
+      const msgs = ['You are a math star!', 'Amazing job!', 'So smart!', 'Keep going!'];
+      msg.innerText = msgs[Math.floor(Math.random() * msgs.length)];
+      document.getElementById('celebration-anim').innerText = ['🌟','🎉','🌈','🦄'][Math.floor(Math.random()*4)];
+      showScreen('screen-celebration');
+    }
+
+    function nextQuestion() {
+      showScreen('screen-game');
+      generateNewTask();
+    }
+
+    // ============================================================
+    // 4. VOICE ENGINE (Web Speech API - English, Spanish, French)
+    // ============================================================
+    let currentLang = 'en-US';
+    function getLang() {
+      // Cycle through languages based on some internal logic or just use stored preference
+      // For demo, we'll use EN. Parent can set preference.
+      return currentLang;
+    }
+    function speak(text, lang = 'en-US') {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = 0.9;
+      utter.pitch = 1.2;
+      // Find a female voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const female = voices.find(v => v.lang.includes(lang.split('-')[0]) && v.name.toLowerCase().includes('female'));
+      if (female) utter.voice = female;
+      window.speechSynthesis.speak(utter);
+    }
+    // Preload voices
+    if (window.speechSynthesis) {
+      window.speechSynthesis.getVoices(); // force load
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    }
+
+    function getMessage(type, streak = 0) {
+      const msgs = {
+        correct: {
+          'en-US': ['Yay! That is right!', 'Amazing!', 'Super star!'],
+          'es-ES': ['¡Yupi! ¡Es correcto!', '¡Increíble!', '¡Super estrella!'],
+          'fr-FR': ['Youpi ! C\'est juste !', 'Incroyable !', 'Super star !']
+        },
+        try_again: {
+          'en-US': ['Almost! Try again!', 'Oops, let\'s count again!'],
+          'es-ES': ['¡Casi! ¡Intenta de nuevo!', '¡Vaya, contemos otra vez!'],
+          'fr-FR': ['Presque ! Essaie encore !', 'Oups, comptons encore !']
+        }
+      };
+      const lang = getLang();
+      const arr = msgs[type][lang] || msgs[type]['en-US'];
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // ============================================================
+    // 5. PARENT DASHBOARD (Canvas Charts)
+    // ============================================================
+    function showDashboard() {
+      showScreen('screen-dashboard');
+      drawRadar();
+      drawLineChart();
+      updateStatsText();
+    }
+
+    function getMasteryForMode(mode) {
+      const keys = Object.keys(State.mastery).filter(k => k.includes(mode));
+      const vals = keys.map(k => State.mastery[k]);
+      return vals.length ? vals.reduce((a,b)=>a+b,0) / vals.length : 0;
+    }
+
+    function drawRadar() {
+      const canvas = document.getElementById('radar-chart');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      
+      const labels = ['Recognition', 'Counting', 'Addition', 'Speed', 'Focus'];
+      const values = [
+        getMasteryForMode('recognition') * 100,
+        getMasteryForMode('counting') * 100,
+        getMasteryForMode('addition') * 100,
+        Math.min(100, State.stars * 2),
+        Math.min(100, State.history.length * 5 + 30)
+      ];
+      const numAxes = labels.length;
+      const cx = w/2, cy = h/2, radius = Math.min(w,h)/2 - 40;
+      const angleStep = (2 * Math.PI) / numAxes;
+      
+      // Draw grid
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 1;
+      for (let r = 1; r <= 5; r++) {
+        ctx.beginPath();
+        const rScale = (r / 5) * radius;
+        for (let i = 0; i <= numAxes; i++) {
+          const angle = -Math.PI/2 + i * angleStep;
+          const x = cx + rScale * Math.cos(angle);
+          const y = cy + rScale * Math.sin(angle);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      
+      // Draw axes
+      for (let i = 0; i < numAxes; i++) {
+        const angle = -Math.PI/2 + i * angleStep;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+        ctx.stroke();
+        // Labels
+        const lx = cx + (radius + 20) * Math.cos(angle);
+        const ly = cy + (radius + 20) * Math.sin(angle);
+        ctx.fillStyle = '#333';
+        ctx.font = '14px Nunito';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], lx, ly);
+      }
+      
+      // Draw data
+      ctx.beginPath();
+      for (let i = 0; i <= numAxes; i++) {
+        const idx = i % numAxes;
+        const value = values[idx] / 100;
+        const angle = -Math.PI/2 + idx * angleStep;
+        const x = cx + value * radius * Math.cos(angle);
+        const y = cy + value * radius * Math.sin(angle);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 179, 186, 0.4)';
+      ctx.fill();
+      ctx.strokeStyle = '#FFB6C1';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function drawLineChart() {
+      const canvas = document.getElementById('line-chart');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      
+      // Generate dummy history for last 7 days based on actual sessions
+      const today = new Date();
+      let dataPoints = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today); d.setDate(d.getDate() - i);
+        const dayStart = d.setHours(0,0,0,0);
+        const dayEnd = d.setHours(23,59,59,999);
+        const count = State.history.filter(h => h.date >= dayStart && h.date <= dayEnd).length;
+        dataPoints.push(count);
+      }
+      
+      const maxVal = Math.max(5, ...dataPoints) + 2;
+      const padding = 40;
+      const graphW = w - padding * 2;
+      const graphH = h - padding * 2;
+      
+      // Draw axes
+      ctx.strokeStyle = '#ccc';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, padding + graphH);
+      ctx.lineTo(padding + graphW, padding + graphH);
+      ctx.stroke();
+      
+      // Draw data
+      ctx.beginPath();
+      dataPoints.forEach((val, i) => {
+        const x = padding + (i / (dataPoints.length - 1)) * graphW;
+        const y = padding + graphH - (val / maxVal) * graphH;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#4CAF50';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      
+      // Draw points
+      dataPoints.forEach((val, i) => {
+        const x = padding + (i / (dataPoints.length - 1)) * graphW;
+        const y = padding + graphH - (val / maxVal) * graphH;
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, 2*Math.PI);
+        ctx.fillStyle = '#4CAF50';
+        ctx.fill();
+        // Labels
+        ctx.fillStyle = '#666';
+        ctx.font = '12px Nunito';
+        ctx.textAlign = 'center';
+        ctx.fillText(val, x, y - 10);
+      });
+    }
+
+    function updateStatsText() {
+      const el = document.getElementById('dash-stats');
+      const totalQ = State.history.length;
+      const correctQ = State.history.filter(h => h.correct === 1).length;
+      const acc = totalQ ? Math.round((correctQ/totalQ)*100) : 0;
+      el.innerHTML = `
+        <b>Total Questions:</b> ${totalQ}<br>
+        <b>Accuracy:</b> ${acc}%<br>
+        <b>Total Stars:</b> ${State.stars}<br>
+        <b>Current Streak:</b> ${State.streak}<br>
+        <b>Mastered Numbers:</b> ${Object.keys(State.mastery).length} levels
+      `;
+    }
+
+    // ============================================================
+    // 6. UI NAVIGATION & UTILITIES
+    // ============================================================
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function goHome() {
+      window.speechSynthesis.cancel();
+      showScreen('screen-home');
+      updateUI();
+    }
+
+    function showPinGate() {
+      showScreen('screen-pin');
+      document.getElementById('pin-keypad').innerHTML = '';
+      // Build keypad
+      const keys = [1,2,3,4,5,6,7,8,9,'',0,'⌫'];
+      const container = document.getElementById('pin-keypad');
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'pin-key';
+        btn.innerText = k;
+        if(k === '') { btn.style.background = 'transparent'; btn.style.pointerEvents = 'none'; }
+        else if(k === '⌫') { btn.onclick = () => pinBackspace(); }
+        else { btn.onclick = () => pinPress(k); }
+        container.appendChild(btn);
+      });
+      // Clear dots
+      document.querySelectorAll('.pin-dot').forEach(d => d.className = 'pin-dot');
+    }
+    let pinBuffer = '';
+    function pinPress(num) {
+      if(pinBuffer.length >= 4) return;
+      pinBuffer += num;
+      const dots = document.querySelectorAll('.pin-dot');
+      dots[pinBuffer.length-1].classList.add('filled');
+      if(pinBuffer.length === 4) { verifyPin(); }
+    }
+    function pinBackspace() {
+      if(pinBuffer.length === 0) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((d, i) => { if(i >= pinBuffer.length) d.classList.remove('filled'); });
+    }
+    function verifyPin() {
+      const stored = localStorage.getItem('minimath_pin');
+      if(!stored) { localStorage.setItem('minimath_pin', pinBuffer); goHome(); showDashboard(); return; }
+      if(pinBuffer === stored) { pinBuffer = ''; showDashboard(); return; }
+      // Wrong
+      document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
+      setTimeout(() => {
+        document.querySelectorAll('.pin-dot').forEach(d => { d.classList.remove('error', 'filled'); });
+        pinBuffer = '';
+      }, 800);
+    }
+
+    // ============================================================
+    // 7. CONFETTI SYSTEM
+    // ============================================================
+    function triggerConfetti(count = 30) {
+      const container = document.getElementById('confetti-box');
+      const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#1A535C', '#FF9F1C'];
+      for(let i=0; i<count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.width = (Math.random() * 8 + 4) + 'px';
+        el.style.height = (Math.random() * 8 + 4) + 'px';
+        el.style.animationDuration = (Math.random() * 2 + 1) + 's';
+        el.style.animationDelay = Math.random() * 0.5 + 's';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+    }
+
+    // ============================================================
+    // 8. BOOTSTRAP
+    // ============================================================
+    window.onload = function() {
+      loadState();
+      // Preload speech synthesis
+      if (window.speechSynthesis) window.speechSynthesis.getVoices();
+      // Show home
+      showScreen('screen-home');
+      // Handle orientation change for dashboard
+      window.addEventListener('resize', () => {
+        if(document.getElementById('screen-dashboard').classList.contains('active')) {
+          drawRadar(); drawLineChart();
+        }
+      });
+    };
+  </script>
+</body>
+</html>
